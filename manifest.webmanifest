@@ -1,0 +1,26 @@
+{
+  "name": "L'Atelier du Formateur",
+  "short_name": "Atelier Formateur",
+  "description": "Concevoir et structurer une formation : bibliothèque de techniques, constructeur de déroulé, repères pédagogiques.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f3ec",
+  "theme_color": "#b25733",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#b25733">
+<link rel="manifest" href="manifest.webmanifest">
+<title>L'Atelier du Formateur — Structurer sa formation</title>
+<style>
+  :root{
+    --ink:#2b3038; --ink-soft:#5a626d; --paper:#f6f3ec; --paper-2:#efeae0;
+    --line:#d8d0c2; --rust:#b25733; --rust-soft:#e7c9bb; --teal:#2f6f6a;
+    --teal-soft:#bcd6d3; --gold:#c89b3c;
+    --m-expo:#8a6d3b; --m-demo:#3f6f8a; --m-inter:#5b7a3a; --m-actif:#b25733; --m-exp:#7a4a78;
+    --b1:#6b8e9e; --b2:#5b9486; --b3:#c89b3c; --b4:#b25733;
+    --diverge:#2f6f6a; --converge:#b25733; --neutre:#9a9387;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;background:var(--paper);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased}
+  button{font-family:inherit}
+  :focus-visible{outline:2px solid var(--rust);outline-offset:2px}
+
+  /* ===== barre de navigation ===== */
+  .topbar{position:sticky;top:0;z-index:50;background:var(--paper);border-bottom:2px solid var(--ink)}
+  .topbar-in{max-width:1180px;margin:0 auto;padding:12px 22px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+  .brand{display:flex;align-items:baseline;gap:10px;cursor:pointer;border:none;background:none;padding:0}
+  .brand .logo{font-size:20px;font-weight:600;letter-spacing:-.01em;color:var(--ink)}
+  .brand .logo em{color:var(--rust);font-style:normal}
+  .brand .tg{font-family:"Helvetica Neue",Arial,sans-serif;font-size:10px;text-transform:uppercase;letter-spacing:.18em;color:var(--ink-soft)}
+  .nav{display:flex;gap:4px;margin-left:auto;flex-wrap:wrap}
+  .nav button{font-family:"Helvetica Neue",Arial,sans-serif;font-size:13px;font-weight:600;border:1px solid transparent;background:transparent;color:var(--ink-soft);padding:8px 14px;border-radius:8px;cursor:pointer}
+  .nav button:hover{background:var(--paper-2);color:var(--ink)}
+  .nav button.active{background:var(--ink);color:var(--paper)}
+
+  .wrap{max-width:1180px;margin:0 auto;padding:30px 22px 90px}
+  .view{display:none}
+  .view.active{display:block}
+
+  .eyebrow{font-family:"Helvetica Neue",Arial,sans-serif;text-transform:uppercase;letter-spacing:.22em;font-size:11px;font-weight:700;color:var(--rust);margin:0 0 6px}
+  h1.title{font-size:clamp(27px,4vw,40px);line-height:1.05;margin:0;font-weight:600;letter-spacing:-.01em}
+  .sub{color:var(--ink-soft);margin:8px 0 0;max-width:64ch;font-size:15px}
+
+  /* ===== accueil ===== */
+  .hero{border-bottom:2px solid var(--ink);padding-bottom:22px;margin-bottom:10px}
+  .cards-home{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:26px}
+  .home-card{background:#fff;border:1px solid var(--line);border-top:4px solid var(--rust);border-radius:12px;padding:22px 22px 20px;cursor:pointer;transition:transform .1s,box-shadow .1s;display:flex;flex-direction:column;text-align:left}
+  .home-card:hover{transform:translateY(-3px);box-shadow:0 8px 22px rgba(43,48,56,.09)}
+  .home-card.lib{border-top-color:var(--m-actif)}
+  .home-card.build{border-top-color:var(--teal)}
+  .home-card.res{border-top-color:var(--m-demo)}
+  .home-card .ic{font-size:26px;margin-bottom:10px}
+  .home-card h3{margin:0 0 6px;font-size:19px;font-weight:600}
+  .home-card p{margin:0 0 16px;font-size:13.5px;color:var(--ink-soft);line-height:1.5;flex:1}
+  .home-card .go{font-family:"Helvetica Neue",Arial,sans-serif;font-size:12px;font-weight:700;color:var(--rust);text-transform:uppercase;letter-spacing:.08em}
+  .home-meta{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px;padding-top:20px;border-top:1px solid var(--line)}
+  .stat{background:var(--paper-2);border-radius:10px;padding:12px 18px;font-family:"Helvetica Neue",Arial,sans-serif}
+  .stat b{display:block;font-size:24px;color:var(--ink);font-family:"Iowan Old Style",Georgia,serif}
+  .stat span{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft)}
+
+  /* ===== bibliothèque ===== */
+  .filters{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end;background:var(--paper-2);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:8px}
+  .fgroup label{display:block;font-family:"Helvetica Neue",Arial,sans-serif;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-soft);margin-bottom:6px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chips button{font-family:"Helvetica Neue",Arial,sans-serif;font-size:12px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink-soft);padding:6px 11px;border-radius:18px;cursor:pointer}
+  .chips button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+  .fgroup.search input{font-family:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;padding:8px 11px;background:#fff;min-width:200px;color:var(--ink)}
+  .fgroup.search input:focus{outline:none;border-color:var(--rust)}
+  .count-line{font-family:"Helvetica Neue",Arial,sans-serif;font-size:12px;color:var(--ink-soft);margin:14px 2px}
+
+  .lib-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+  .tcard{background:#fff;border:1px solid var(--line);border-top-width:3px;border-radius:10px;padding:15px 16px 14px;display:flex;flex-direction:column}
+  .tcard h4{margin:0 0 3px;font-size:17px;font-weight:600;line-height:1.15}
+  .tcard .mlabel{font-family:"Helvetica Neue",Arial,sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .tcard .mlabel .also{color:var(--ink-soft);font-weight:600}
+  .tcard .what{font-size:13.5px;color:var(--ink);margin:0 0 10px;line-height:1.45}
+  .tcard .meta{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px}
+  .tcard .meta span{font-family:"Helvetica Neue",Arial,sans-serif;font-size:10.5px;font-weight:600;background:var(--paper-2);color:var(--ink-soft);border-radius:6px;padding:3px 8px}
+  .tcard .how{font-size:12.5px;color:var(--ink-soft);line-height:1.5;border-top:1px dashed var(--line);padding-top:9px;margin-top:auto}
+  .tcard .how b{color:var(--ink);font-weight:600;font-family:"Helvetica Neue",Arial,sans-serif;font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;display:block;margin-bottom:2px}
+  .tcard .variants{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
+  .tcard .variants summary{font-family:"Helvetica Neue",Arial,sans-serif;font-size:11px;font-weight:700;color:var(--rust);cursor:pointer;text-transform:uppercase;letter-spacing:.06em}
+  .tcard .variants .v{margin-top:8px;font-size:12.5px;line-height:1.45}
+  .tcard .variants .v b{font-weight:600}
+  .tcard .flux-tags{margin-top:9px;display:flex;gap:5px;flex-wrap:wrap}
+  .tcard .ft{font-family:"Helvetica Neue",Arial,sans-serif;font-size:10px;font-weight:700;padding:2px 8px;border-radius:18px}
+  .ft.div{background:var(--teal-soft);color:var(--diverge)} .ft.con{background:var(--rust-soft);color:var(--converge)} .ft.neu{background:#e4e0d6;color:var(--neutre)}
+  .tcard .addbtn{margin-top:12px;font-family:"Helvetica Neue",Arial,sans-serif;font-size:12px;font-weight:700;border:1px dashed var(--teal);color:var(--teal);background:transparent;padding:8px 12px;border-radius:8px;cursor:pointer}
+  .tcard .addbtn:hover{background:var(--teal-soft)}
+  .empty{grid-column:1/-1;text-align:center;color:var(--ink-soft);font-style:italic;padding:40px}
+
+  /* ===== constructeur ===== */
+  .builder-top{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-bottom:18px}
+  .builder-top .field{flex:1;min-width:200px}
+  .builder-top label{font-family:"Helvetica Neue",Arial,sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--ink-soft);display:block;margin-bottom:5px}
+  .builder-top input{font-family:inherit;font-size:16px;color:var(--ink);width:100%;border:none;border-bottom:2px solid var(--line);background:transparent;padding:4px 2px}
+  .builder-top input:focus{outline:none;border-bottom-color:var(--rust)}
+
+  .tabs{display:flex;gap:4px;flex-wrap:wrap;align-items:flex-end;border-bottom:2px solid var(--ink);margin-bottom:0}
+  .tab{font-family:"Helvetica Neue",Arial,sans-serif;border:1px solid var(--line);border-bottom:none;background:var(--paper-2);color:var(--ink-soft);padding:9px 14px;border-radius:9px 9px 0 0;cursor:pointer;font-size:13px;font-weight:600;display:flex;align-items:center;gap:8px;position:relative;top:1px}
+  .tab .dot{width:9px;height:9px;border-radius:50%;background:var(--b3)}
+  .tab.b1 .dot{background:var(--b1)} .tab.b2 .dot{background:var(--b2)} .tab.b3 .dot{background:var(--b3)} .tab.b4 .dot{background:var(--b4)}
+  .tab.active{background:var(--paper);color:var(--ink);border-color:var(--ink);border-bottom:2px solid var(--paper);box-shadow:0 -2px 0 var(--rust) inset}
+  .tab .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+  .tab .x{opacity:.4;font-weight:700;padding:0 2px;cursor:pointer} .tab .x:hover{opacity:1;color:var(--rust)}
+  .tab-add{font-family:"Helvetica Neue",Arial,sans-serif;background:transparent;border:1px dashed var(--line);border-bottom:none;color:var(--rust);padding:9px 13px;border-radius:9px 9px 0 0;cursor:pointer;font-size:13px;font-weight:600;top:1px;position:relative}
+  .tab-add:hover{background:var(--rust-soft)}
+
+  .panel{display:none;padding-top:22px} .panel.active{display:block}
+  .obj-head{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;background:var(--paper-2);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:18px}
+  .obj-head .field{flex:1;min-width:260px}
+  .obj-head label{font-family:"Helvetica Neue",Arial,sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--ink-soft);display:block;margin-bottom:5px}
+  .obj-head input.obj-name{font-family:inherit;font-size:19px;font-weight:600;color:var(--ink);width:100%;border:none;border-bottom:2px solid var(--line);background:transparent;padding:4px 2px}
+  .obj-head input.obj-name:focus{outline:none;border-bottom-color:var(--rust)}
+  .bloom-pick{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}
+  .bloom-pick button{font-family:"Helvetica Neue",Arial,sans-serif;font-size:12px;font-weight:600;border:1px solid var(--line);background:#fff;color:var(--ink-soft);padding:6px 11px;border-radius:20px;cursor:pointer}
+  .bloom-pick button[data-b="1"].on{background:var(--b1);color:#fff;border-color:var(--b1)}
+  .bloom-pick button[data-b="2"].on{background:var(--b2);color:#fff;border-color:var(--b2)}
+  .bloom-pick button[data-b="3"].on{background:var(--b3);color:#fff;border-color:var(--b3)}
+  .bloom-pick button[data-b="4"].on{background:var(--b4);color:#fff;border-color:var(--b4)}
+
+  /* tableau : largeurs revues — Déroulé élargi */
+  .seq{width:100%;border-collapse:collapse;margin-top:4px;table-layout:fixed}
+  .seq thead th{font-family:"Helvetica Neue",Arial,sans-serif;font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft);text-align:left;padding:0 8px 8px;border-bottom:2px solid var(--ink)}
+  .seq td{border-bottom:1px solid var(--line);padding:8px;vertical-align:top;background:var(--paper)}
+  .col-ord{width:42px}
+  .col-dur{width:62px}
+  .col-op{width:17%}
+  .col-meth{width:150px}
+  .col-tech{width:160px}
+  .col-flux{width:104px}
+  /* Déroulé prend le reste, élargi */
+  .col-der{width:auto}
+  .col-act{width:30px}
+  .seq textarea,.seq input[type=text]{font-family:inherit;font-size:14px;color:var(--ink);width:100%;border:1px solid transparent;background:transparent;border-radius:6px;padding:6px 7px;resize:vertical;line-height:1.5}
+  .seq textarea:focus,.seq input[type=text]:focus,.seq select:focus{outline:none;border-color:var(--rust);background:#fff}
+  .seq textarea.op-in{min-height:60px}
+  .seq textarea.der-in{min-height:90px}
+  .dur-in{text-align:center;font-weight:600}
+  .seq select{font-family:"Helvetica Neue",Arial,sans-serif;font-size:12.5px;color:var(--ink);width:100%;border:1px solid var(--line);background:var(--paper-2);border-radius:6px;padding:7px 6px;cursor:pointer;font-weight:600}
+  .gauge{height:6px;border-radius:4px;margin-top:7px;display:none}
+  .gauge .gtxt{display:flex;justify-content:space-between;font-family:"Helvetica Neue",Arial,sans-serif;font-size:8.5px;letter-spacing:.03em;color:var(--ink-soft);margin-top:8px;text-transform:uppercase}
+  .meth-wrap.has .gauge{display:block}
+  .flux-pick{display:flex;flex-direction:column;gap:4px}
+  .flux-pick button{font-family:"Helvetica Neue",Arial,sans-serif;font-size:11px;font-weight:600;border:1px solid var(--line);background:var(--paper-2);color:var(--ink-soft);padding:6px 7px;border-radius:6px;cursor:pointer;display:flex;align-items:center;gap:6px;text-align:left}
+  .flux-pick button .ico{font-size:12px}
+  .flux-pick button.on[data-f="diverge"]{background:var(--diverge);color:#fff;border-color:var(--diverge)}
+  .flux-pick button.on[data-f="converge"]{background:var(--converge);color:#fff;border-color:var(--converge)}
+  .flux-pick button.on[data-f="neutre"]{background:var(--neutre);color:#fff;border-color:var(--neutre)}
+
+  /* boutons d'ordre ▲▼ */
+  .ord{display:flex;flex-direction:column;gap:3px;align-items:center}
+  .ord button{border:1px solid var(--line);background:#fff;color:var(--ink-soft);width:28px;height:24px;border-radius:5px;cursor:pointer;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center;padding:0}
+  .ord button:hover:not(:disabled){background:var(--rust-soft);color:var(--rust);border-color:var(--rust)}
+  .ord button:disabled{opacity:.3;cursor:default}
+  .ord .num{font-family:"Helvetica Neue",Arial,sans-serif;font-size:10px;color:var(--ink-soft);font-weight:700;margin-top:1px}
+
+  .row-del{border:none;background:transparent;color:var(--ink-soft);cursor:pointer;font-size:18px;line-height:1;padding:4px;border-radius:6px}
+  .print-only{display:none}
+  .print-mirror{white-space:pre-wrap;font-size:12px;line-height:1.5;color:#000}
+  .row-del:hover{color:var(--rust);background:var(--rust-soft)}
+  .seq-foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;flex-wrap:wrap;gap:12px}
+  .add-row{font-family:"Helvetica Neue",Arial,sans-serif;font-size:13px;font-weight:600;border:1px dashed var(--rust);color:var(--rust);background:transparent;padding:9px 16px;border-radius:8px;cursor:pointer}
+  .add-row:hover{background:var(--rust-soft)}
+  .total{font-family:"Helvetica Neue",Arial,sans-serif;font-size:13px;color:var(--ink-soft)}
+  .total b{color:var(--ink);font-size:15px}
+
+  .drawer-toggle{font-family:"Helvetica Neue",Arial,sans-serif;font-size:12px;font-weight:700;border:1px solid var(--teal);color:var(--teal);background:transparent;padding:7px 13px;border-radius:8px;cursor:pointer}
+  .drawer-toggle:hover{background:var(--teal-soft)}
+  .pick-banner{background:var(--teal-soft);border:1px solid var(--teal);border-radius:8px;padding:9px 14px;margin-bottom:14px;font-size:13.5px;color:var(--teal);display:none;align-items:center;justify-content:space-between;gap:10px}
+  .pick-banner.show{display:flex}
+  .pick-banner button{font-family:"Helvetica Neue",Arial,sans-serif;font-size:12px;font-weight:700;border:1px solid var(--teal);background:#fff;color:var(--teal);padding:5px 10px;border-radius:6px;cursor:pointer}
+
+  /* ===== ressources ===== */
+  .res-block{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px 24px;margin-bottom:18px}
+  .res-block h3{margin:0 0 4px;font-size:20px;font-weight:600}
+  .res-block .lead{color:var(--ink-soft);font-size:14px;margin:0 0 14px}
+  .res-block .notion{margin:14px 0}
+  .res-block .notion h4{font-size:15.5px;margin:0 0 3px;font-weight:600}
+  .res-block .notion p{margin:0;font-size:14px;line-height:1.55}
+  .res-block .tag{font-family:"Helvetica Neue",Arial,sans-serif;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--rust);background:var(--rust-soft);border-radius:5px;padding:2px 7px;margin-left:6px}
+  .res-block .imgbox{margin:12px 0 0;padding:12px 15px;border-radius:9px;background:var(--paper-2);border-left:3px solid var(--gold);font-size:13.5px;font-style:italic}
+  /* cartes andragogie */
+  .andra-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:6px}
+  .andra{background:var(--paper-2);border:1px solid var(--line);border-left:4px solid var(--teal);border-radius:8px;padding:14px 15px}
+  .andra h4{margin:0 0 5px;font-size:16px;font-weight:600}
+  .andra .q{font-size:13px;color:var(--ink);font-style:italic;margin:0 0 9px;line-height:1.45}
+  .andra .row{margin:7px 0}
+  .andra .row .k{font-family:"Helvetica Neue",Arial,sans-serif;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--teal);display:block;margin-bottom:1px}
+  .andra .row .vv{font-size:12.5px;color:var(--ink-soft);line-height:1.45}
+
+  /* ===== actions ===== */
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0 0;padding-top:20px;border-top:1px solid var(--line)}
+  .btn{font-family:"Helvetica Neue",Arial,sans-serif;font-size:13px;font-weight:700;border:1px solid var(--ink);background:var(--ink);color:var(--paper);padding:11px 18px;border-radius:8px;cursor:pointer}
+  .btn.ghost{background:transparent;color:var(--ink)} .btn.ghost:hover{background:var(--paper-2)}
+  .btn:hover{opacity:.92}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--paper);padding:12px 22px;border-radius:10px;font-family:"Helvetica Neue",Arial,sans-serif;font-size:14px;font-weight:600;opacity:0;transition:.25s;z-index:100;pointer-events:none}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  .saved-flag{font-family:"Helvetica Neue",Arial,sans-serif;font-size:11px;color:var(--ink-soft);display:inline-flex;align-items:center;gap:5px;margin-left:auto;align-self:center}
+  .saved-flag::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--teal)}
+
+  /* ===== installation PWA ===== */
+  .install-bar{display:none;align-items:center;gap:12px;background:var(--rust-soft);border:1px solid var(--rust);border-radius:10px;padding:10px 16px;margin-top:18px}
+  .install-bar.show{display:flex}
+  .install-bar p{margin:0;font-size:13.5px;color:var(--ink);flex:1}
+  .install-bar button{font-family:"Helvetica Neue",Arial,sans-serif;font-size:13px;font-weight:700;border:1px solid var(--rust);background:var(--rust);color:#fff;padding:8px 14px;border-radius:8px;cursor:pointer}
+
+  /* =====================================================
+     IMPRESSION — FORMAT PORTRAIT
+     ===================================================== */
+  @media print{
+    @page{size:portrait;margin:14mm}
+    .topbar,.no-print{display:none !important}
+    .drawer-toggle{display:none !important}
+    .wrap{max-width:none;padding:0}
+    .view{display:none !important}
+    #view-build.active{display:block !important}
+    .builder-top{display:block !important;margin-bottom:10px}
+    .builder-top .field{display:inline-block;min-width:0;margin-right:24px;vertical-align:top}
+    .builder-top input{font-size:13px;border:none;width:auto;padding:0;min-width:0;background:#fff}
+    .builder-top .field{display:inline-block;min-width:0;margin-right:24px;vertical-align:top;width:auto}
+    .builder-top label{display:inline;margin-right:4px}
+    .tabs{display:none}
+    .pick-banner,.install-bar,.drawer-wrap{display:none !important}
+
+    .panel{display:block !important;page-break-after:always;padding-top:0}
+    .panel:last-child{page-break-after:auto}
+    .panel-print-title{display:block !important;font-size:15px;font-weight:700;margin:0 0 10px;border-bottom:2px solid #000;padding-bottom:5px;color:#000}
+    .obj-head{display:none}
+
+    /* tableau portrait : on empile en blocs lisibles plutôt qu'un tableau écrasé */
+    .seq{border:none}
+    .seq thead{display:none}
+    .seq tbody{display:block}
+    .seq tr{display:block;border:1px solid #bbb;border-radius:6px;margin-bottom:8px;padding:8px 10px;page-break-inside:avoid}
+    .seq td{display:block;border:none;padding:2px 0;background:#fff}
+    .seq td{background:#fff !important}
+    .seq td.col-dur .dur-in{background:#fff !important;text-align:left}
+    .seq td.col-ord,.seq td.col-act{display:none}
+    .seq td::before{content:attr(data-l);font-family:"Helvetica Neue",Arial,sans-serif;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:#666;display:block;margin-bottom:1px}
+    /* ligne d'en-tête de séquence : durée + méthode + technique + mouvement sur une ligne compacte */
+    .seq td.col-dur{display:inline-block;width:auto;margin-right:18px}
+    .seq td.col-dur::before{content:"Durée (min)"}
+    .seq textarea,.seq input{border:none !important;padding:0 !important;font-size:12px;color:#000;min-height:0 !important;height:auto !important;resize:none;background:#fff !important;overflow:visible !important;white-space:pre-wrap;display:block;width:100%}
+    .seq td.col-meth, .seq td.col-tech{display:inline-block;width:auto;margin-right:18px;vertical-align:top;background:#fff}
+    .meth-wrap{background:#fff}
+    .seq td.col-op::before{content:"Objectif opérationnel"}
+    .seq td.col-der::before{content:"Déroulé"}
+    .seq select{border:none;background:#fff;-webkit-appearance:none;appearance:none;padding:0;font-size:12px;color:#000;font-weight:700}
+    .gauge{display:none !important}
+    .print-only{display:block !important}
+    .seq td.col-op textarea, .seq td.col-der textarea{display:none !important}
+    .flux-pick{flex-direction:row}
+    .flux-pick button:not(.on){display:none}
+    .flux-pick button.on{color:#000 !important;background:#fff !important;border:1px solid #000;font-size:11px}
+    .col-op .op-in, .col-der .der-in{font-size:12px}
+    .col-der{margin-top:3px}
+    /* le textarea ne tronque pas : on imprime aussi un double texte qui s'étend */
+    .seq td.col-op, .seq td.col-der{display:block;width:auto}
+  }
+  .panel-print-title{display:none}
+
+  /* responsive écran */
+  @media(max-width:780px){
+    .col-meth,.col-tech,.col-flux,.col-op{width:auto}
+    .seq,.seq thead,.seq tbody,.seq tr,.seq td{display:block;width:100%}
+    .seq thead{display:none}
+    .seq{table-layout:auto}
+    .seq td{border-bottom:none;padding:5px 0}
+    .seq tr{border-bottom:2px solid var(--line);padding:12px 0}
+    .seq td::before{content:attr(data-l);font-family:"Helvetica Neue",Arial,sans-serif;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--ink-soft);display:block;margin-bottom:3px}
+    .ord{flex-direction:row}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar no-print">
+  <div class="topbar-in">
+    <button class="brand" onclick="show('home')">
+      <span class="logo">L'Atelier du <em>Formateur</em></span>
+      <span class="tg">Structurer sa formation</span>
+    </button>
+    <nav class="nav">
+      <button data-v="home" onclick="show('home')">Accueil</button>
+      <button data-v="lib" onclick="show('lib')">Bibliothèque</button>
+      <button data-v="build" onclick="show('build')">Constructeur</button>
+      <button data-v="res" onclick="show('res')">Ressources</button>
+    </nav>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- ACCUEIL -->
+  <section class="view active" id="view-home">
+    <div class="hero">
+      <p class="eyebrow">Boîte à outils pour formateurs occasionnels</p>
+      <h1 class="title">L'Atelier du Formateur</h1>
+      <p class="sub">Tout ce qu'il faut pour concevoir une formation claire : une bibliothèque de techniques d'animation dans laquelle puiser, un constructeur de déroulé qui relie objectifs, méthodes et techniques, et des repères pour ancrer vos choix. Votre travail reste sur cet appareil et se retrouve à la réouverture.</p>
+    </div>
+    <div class="install-bar" id="install-bar">
+      <p>Installez l'Atelier sur votre appareil pour l'ouvrir comme une application, même hors connexion.</p>
+      <button id="install-btn">Installer</button>
+    </div>
+    <div class="cards-home">
+      <div class="home-card lib" onclick="show('lib')" role="button" tabindex="0">
+        <div class="ic">📚</div><h3>La bibliothèque</h3>
+        <p>Les techniques d'animation rangées par méthode. Filtrez par méthode ou par mouvement, et envoyez une technique directement dans votre déroulé.</p>
+        <span class="go">Explorer →</span>
+      </div>
+      <div class="home-card build" onclick="show('build')" role="button" tabindex="0">
+        <div class="ic">🧩</div><h3>Le constructeur</h3>
+        <p>Un onglet par objectif pédagogique. Bâtissez votre déroulé séquence par séquence, réordonnez à la volée, puis imprimez la trame en portrait.</p>
+        <span class="go">Construire →</span>
+      </div>
+      <div class="home-card res" onclick="show('res')" role="button" tabindex="0">
+        <div class="ic">🧭</div><h3>Les repères</h3>
+        <p>Pourquoi on forme, comment on apprend, comment formuler un objectif, les principes d'andragogie et les cinq méthodes pédagogiques.</p>
+        <span class="go">Consulter →</span>
+      </div>
+    </div>
+    <div class="home-meta">
+      <div class="stat"><b id="stat-tech">0</b><span>techniques</span></div>
+      <div class="stat"><b>5</b><span>méthodes</span></div>
+      <div class="stat"><b>4</b><span>niveaux d'objectif</span></div>
+    </div>
+    <div class="toolbar">
+      <button class="btn ghost" onclick="importProject()">Reprendre un projet</button>
+    </div>
+  </section>
+
+  <!-- BIBLIOTHÈQUE -->
+  <section class="view" id="view-lib">
+    <p class="eyebrow">Boîte à outils</p>
+    <h1 class="title">La bibliothèque des techniques</h1>
+    <p class="sub">Rangées par méthode. Filtrez, cherchez, puis envoyez une technique dans votre déroulé — elle ira dans l'onglet objectif actif du constructeur.</p>
+    <div class="filters" style="margin-top:22px">
+      <div class="fgroup"><label>Méthode</label><div class="chips" id="f-method"></div></div>
+      <div class="fgroup"><label>Mouvement</label><div class="chips" id="f-flux"></div></div>
+      <div class="fgroup search"><label>Recherche</label><input type="text" id="f-search" placeholder="mot-clé…"></div>
+    </div>
+    <div class="count-line" id="lib-count"></div>
+    <div class="lib-grid" id="lib-grid"></div>
+  </section>
+
+  <!-- CONSTRUCTEUR -->
+  <section class="view" id="view-build">
+    <p class="eyebrow no-print">Outil de conception</p>
+    <h1 class="title no-print">Le constructeur de déroulé</h1>
+    <p class="sub no-print">Un onglet par objectif. Pour chaque objectif, bâtissez le déroulé séquence par séquence. Réordonnez avec les flèches, et piochez dans la bibliothèque si besoin.</p>
+    <div class="builder-top no-print" style="margin-top:22px">
+      <div class="field"><label>Formation</label><input id="meta-form" type="text" placeholder="intitulé de la formation"></div>
+      <div class="field"><label>Formateur·rice</label><input id="meta-trainer" type="text" placeholder="votre nom"></div>
+      <div class="field" style="flex:0 0 auto"><label>Date</label><input id="meta-date" type="text" placeholder="jj/mm/aaaa" style="min-width:130px"></div>
+      <button class="drawer-toggle" onclick="show('lib')">📚 Ouvrir la bibliothèque</button>
+    </div>
+    <div class="pick-banner no-print" id="pick-banner"></div>
+    <div class="tabs no-print" id="tabs"></div>
+    <div id="panels"></div>
+    <div class="toolbar no-print">
+      <button class="btn" onclick="window.print()">Imprimer / Exporter en PDF</button>
+      <button class="btn ghost" onclick="exportProject()">Exporter mon projet</button>
+      <button class="btn ghost" onclick="importProject()">Reprendre un projet</button>
+      <button class="btn ghost" onclick="addObjective()">+ Objectif pédagogique</button>
+      <span class="saved-flag" id="saved-flag">Enregistré sur cet appareil</span>
+    </div>
+  </section>
+
+  <!-- RESSOURCES -->
+  <section class="view" id="view-res">
+    <p class="eyebrow">Repères</p>
+    <h1 class="title">Les repères théoriques</h1>
+    <p class="sub">L'essentiel pour fonder vos choix de conception. À picorer selon les besoins.</p>
+    <div id="res-content" style="margin-top:24px"></div>
+  </section>
+
+</div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="file-input" accept="application/json" style="display:none">
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
